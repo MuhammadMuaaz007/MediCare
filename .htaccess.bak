@@ -1,0 +1,27 @@
+# Simple .htaccess file for Clean URLs and Security
+
+# This file is optional but recommended
+
+# Enable rewrite engine
+
+RewriteEngine On
+RewriteBase /medicine-reminder/
+
+# Prevent direct access to sensitive directories
+
+<FilesMatch "\.(sql|exe|com|txt|conf|php)$">
+Order Deny,Allow
+Deny from all
+</FilesMatch>
+
+# Prevent directory listing
+
+Options -Indexes
+
+# Enable PHP short tags (optional)
+
+AddType application/x-httpd-php .php
+
+# Set default character encoding
+
+AddDefaultCharset utf-8

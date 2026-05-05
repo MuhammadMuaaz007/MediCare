@@ -1,0 +1,578 @@
+CODE EXAMPLES & KEY CONCEPTS
+═════════════════════════════════════════════════════════════════════════
+
+This document shows key code snippets and explains important concepts
+used throughout the application.
+
+═════════════════════════════════════════════════════════════════════════
+1. DATABASE CONNECTION (config/db.php)
+─────────────────────────────────────
+
+<?php
+// Connect to MySQL
+$conn = mysqli_connect('localhost', 'root', '', 'medicine_tracker');
+
+// Check connection
+if (!$conn) {
+    die("Error: " . mysqli_connect_error());
+}
+
+// Set character encoding
+mysqli_set_charset($conn, "utf8");
+?>
+
+KEY CONCEPTS:
+- mysqli_connect() creates connection to MySQL
+- 'localhost' = local computer
+- 'root' = XAMPP default user
+- '' (empty) = XAMPP default empty password
+- 'medicine_tracker' = database name
+
+═════════════════════════════════════════════════════════════════════════
+2. PASSWORD HASHING (for Registration)
+───────────────────────────────────────
+
+// When user registers:
+$password = $_POST['password'];
+
+// Hash password (never store plain text!)
+$hashed = password_hash($password, PASSWORD_DEFAULT);
+
+// Store hashed password in database
+$sql = "INSERT INTO users (name, email, password) 
+        VALUES ('John', 'john@example.com', '$hashed')";
+mysqli_query($conn, $sql);
+
+// When user logs in:
+$entered_password = $_POST['password'];
+$stored_hash = 'hash_from_database';
+
+// Verify password
+if (password_verify($entered_password, $stored_hash)) {
+    echo "Password is correct!";
+} else {
+    echo "Wrong password!";
+}
+
+KEY CONCEPTS:
+- password_hash() uses bcrypt algorithm
+- It's one-way encryption (cannot be reversed)
+- password_verify() checks if password matches hash
+- NEVER store plain text passwords!
+
+═════════════════════════════════════════════════════════════════════════
+3. SESSIONS (Authentication)
+─────────────────────────────
+
+// Start session (do this before outputting HTML)
+session_start();
+
+// Create session after login
+$_SESSION['user_id'] = 123;
+$_SESSION['user_name'] = 'John Doe';
+
+// Check if user is logged in
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");  // Redirect to login
+    exit();
+}
+
+// Access session data anywhere
+echo "Welcome, " . $_SESSION['user_name'];
+
+// Logout (destroy session)
+session_destroy();
+header("Location: index.php");
+
+KEY CONCEPTS:
+- session_start() must be called before any output
+- $_SESSION is a superglobal variable
+- Session data persists across page reloads
+- session_destroy() erases session data
+- Browser stores session ID in cookie
+
+═════════════════════════════════════════════════════════════════════════
+4. FORM HANDLING (POST requests)
+─────────────────────────────────
+
+// Check if form was submitted
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    // Get form data
+    $name = trim($_POST['name']);          // trim() removes spaces
+    $email = trim($_POST['email']);
+    
+    // Validate empty fields
+    if (empty($name) || empty($email)) {
+        $error = "All fields required!";
+    } else {
+        // Safe to use data
+        process_data($name, $email);
+    }
+}
+
+HTML form:
+<form method="POST" action="">
+    <input type="text" name="name" required>
+    <input type="email" name="email" required>
+    <button type="submit">Submit</button>
+</form>
+
+KEY CONCEPTS:
+- method="POST" sends data securely (not in URL)
+- $_POST superglobal contains form data
+- trim() removes leading/trailing whitespace
+- empty() checks if field is empty/null
+
+═════════════════════════════════════════════════════════════════════════
+5. DATABASE QUERIES
+───────────────────
+
+// SELECT query (retrieve data)
+$sql = "SELECT id, name, email FROM users WHERE id = 1";
+$result = mysqli_query($conn, $sql);
+$user = mysqli_fetch_assoc($result);  // Get as associative array
+
+echo $user['name'];  // Access like: $user['column_name']
+
+// INSERT query (add data)
+$sql = "INSERT INTO medicines (user_id, medicine_name, time) 
+        VALUES (1, 'Aspirin', '08:00')";
+mysqli_query($conn, $sql);
+
+// UPDATE query (modify data)
+$sql = "UPDATE medicines SET notes = 'Take with food' WHERE id = 1";
+mysqli_query($conn, $sql);
+
+// DELETE query (remove data)
+$sql = "DELETE FROM medicines WHERE id = 1";
+mysqli_query($conn, $sql);
+
+KEY CONCEPTS:
+- mysqli_query() executes SQL query
+- mysqli_fetch_assoc() gets one row as array
+- mysqli_fetch_all() gets all rows
+- Single quotes in SQL for string values
+- Primary key (id) uniquely identifies rows
+
+═════════════════════════════════════════════════════════════════════════
+6. LOOPS (Process Multiple Records)
+────────────────────────────────────
+
+// Get all medicines for user
+$sql = "SELECT * FROM medicines WHERE user_id = 1";
+$result = mysqli_query($conn, $sql);
+$medicines = mysqli_fetch_all($result, MYSQLI_ASSOC);
+
+// Loop through each medicine
+foreach ($medicines as $medicine) {
+    echo $medicine['medicine_name'];
+    echo $medicine['time'];
+    echo $medicine['notes'];
+}
+
+// Or with while loop
+while ($medicine = mysqli_fetch_assoc($result)) {
+    echo $medicine['medicine_name'];
+}
+
+// In HTML (table example)
+<?php foreach ($medicines as $med): ?>
+    <tr>
+        <td><?php echo $med['medicine_name']; ?></td>
+        <td><?php echo $med['time']; ?></td>
+    </tr>
+<?php endforeach; ?>
+
+KEY CONCEPTS:
+- foreach loops are common in PHP
+- mysqli_fetch_all() returns all rows as array
+- MYSQLI_ASSOC returns rows as associative arrays
+- Can access values with $array['column_name']
+
+═════════════════════════════════════════════════════════════════════════
+7. CONDITIONAL STATEMENTS
+───────────────────────────
+
+// Simple if/else
+if ($user_id) {
+    echo "User is logged in";
+} else {
+    echo "Please log in";
+}
+
+// Multiple conditions
+if (empty($name) || empty($email)) {
+    $error = "Fields required";
+} elseif (strlen($password) < 6) {
+    $error = "Password too short";
+} else {
+    register_user();
+}
+
+// Ternary operator (short if/else)
+$status = isset($_SESSION['user_id']) ? "Logged in" : "Not logged in";
+
+KEY CONCEPTS:
+- if/elseif/else for multiple conditions
+- Logical operators: || (OR), && (AND)
+- Ternary: condition ? true : false
+
+═════════════════════════════════════════════════════════════════════════
+8. REDIRECTS
+────────────
+
+// Redirect to another page
+header("Location: dashboard.php");
+exit();  // Important: stop script after redirect
+
+// Redirect with parameter
+header("Location: result.php?success=1");
+exit();
+
+// Back to previous page
+header("Location: " . $_SERVER['HTTP_REFERER']);
+exit();
+
+KEY CONCEPTS:
+- header() must be called before any output
+- Location header tells browser to go to new page
+- exit() stops script execution
+- $_SERVER['HTTP_REFERER'] = previous page URL
+
+═════════════════════════════════════════════════════════════════════════
+9. JAVASCRIPT: NOTIFICATION API
+────────────────────────────────
+
+// Check browser support
+if ('Notification' in window) {
+    console.log("Browser supports notifications");
+}
+
+// Request permission
+Notification.requestPermission().then(permission => {
+    if (permission === 'granted') {
+        console.log("Permission granted!");
+    }
+});
+
+// Show notification
+new Notification("Medicine Reminder", {
+    body: "Time to take Aspirin",
+    icon: "medicine-icon.png",
+    tag: "Medicine-1"  // Prevents duplicates
+});
+
+// Listen for notification click
+const notification = new Notification("Test");
+notification.onclick = () => {
+    console.log("Notification clicked!");
+};
+
+KEY CONCEPTS:
+- Notification API is browser API for desktop notifications
+- Permission is required (security feature)
+- .requestPermission() returns promise
+- 'granted', 'denied', 'default' are permission states
+
+═════════════════════════════════════════════════════════════════════════
+10. JAVASCRIPT: TIME CHECKING
+──────────────────────────────
+
+// Get current time in HH:MM format
+function getCurrentTime() {
+    const now = new Date();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    return hours + ':' + minutes;
+}
+
+// Check every minute
+setInterval(() => {
+    const currentTime = getCurrentTime();
+    console.log("Current time: " + currentTime);
+}, 60000);  // 60000 milliseconds = 1 minute
+
+// Compare times
+const medicineTime = "08:00";
+const now = getCurrentTime();
+
+if (now === medicineTime) {
+    console.log("Time to take medicine!");
+}
+
+KEY CONCEPTS:
+- new Date() gets current date/time
+- getHours(), getMinutes() get time components
+- padStart(2, '0') adds leading zero (8 becomes "08")
+- setInterval() runs code repeatedly
+- 60000 milliseconds = 1 minute
+
+═════════════════════════════════════════════════════════════════════════
+11. JAVASCRIPT: WEB AUDIO API
+──────────────────────────────
+
+// Create beep sound
+function playBeep() {
+    try {
+        // Create audio context
+        const audioContext = new AudioContext();
+        
+        // Create oscillator (tone generator)
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        // Connect: oscillator → volume → speakers
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        // Set sound parameters
+        oscillator.frequency.value = 800;  // Frequency in Hz
+        oscillator.type = 'sine';           // Waveform type
+        
+        // Volume ramp (fade out)
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(
+            0.01, 
+            audioContext.currentTime + 0.5
+        );
+        
+        // Play for 0.5 seconds
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.5);
+        
+    } catch (error) {
+        console.log("Audio not supported:", error);
+    }
+}
+
+// Play 3 beeps with delays
+playBeep();
+setTimeout(() => playBeep(), 600);
+setTimeout(() => playBeep(), 1200);
+
+KEY CONCEPTS:
+- AudioContext is browser's audio engine
+- Oscillator creates sound waves
+- Frequency in Hertz (Hz): 800 = pitch
+- GainNode controls volume
+- start/stop control timing
+
+═════════════════════════════════════════════════════════════════════════
+12. JAVASCRIPT: JSON DATA FROM PHP
+───────────────────────────────────
+
+// In PHP (dashboard/index.php):
+$medicines = [
+    ["id" => 1, "medicine_name" => "Aspirin", "time" => "08:00"],
+    ["id" => 2, "medicine_name" => "Vitamin", "time" => "14:30"]
+];
+$medicines_json = json_encode($medicines);
+?>
+<script>
+    const medicinesData = <?php echo $medicines_json; ?>;
+</script>
+
+// In JavaScript (assets/notifications.js):
+console.log(medicinesData);           // Array of objects
+medicinesData.forEach(med => {
+    console.log(med.medicine_name);   // Access properties
+    console.log(med.time);
+});
+
+KEY CONCEPTS:
+- json_encode() converts PHP array to JSON string
+- JSON is text format for data exchange
+- JavaScript automatically parses JSON string
+- Access properties with dot notation: med.time
+
+═════════════════════════════════════════════════════════════════════════
+13. HTMLSPECIALCHARS (Prevent XSS)
+──────────────────────────────────
+
+// User input from database
+$user_name = $_SESSION['user_name'];
+
+// Display safely using htmlspecialchars()
+echo htmlspecialchars($user_name);
+
+// Example:
+// Input: <script>alert('hack')</script>
+// Without htmlspecialchars: Script would run!
+// With htmlspecialchars: Displays as text
+
+// In HTML
+<p>Welcome, <?php echo htmlspecialchars($user_name); ?>!</p>
+
+KEY CONCEPTS:
+- XSS (Cross-Site Scripting) is security vulnerability
+- htmlspecialchars() converts special characters to HTML entities
+- < becomes &lt;, > becomes &gt;
+- Always use when displaying user data!
+
+═════════════════════════════════════════════════════════════════════════
+14. ARRAY OPERATIONS
+─────────────────────
+
+// Create array
+$medicines = array('Aspirin', 'Vitamin', 'Paracetamol');
+$medicines = ['Aspirin', 'Vitamin', 'Paracetamol'];  // Shorter syntax
+
+// Associative array (key-value pairs)
+$user = [
+    'id' => 1,
+    'name' => 'John',
+    'email' => 'john@example.com'
+];
+
+// Access elements
+echo $medicines[0];           // Aspirin
+echo $user['name'];           // John
+
+// Add element
+$medicines[] = 'Ibuprofen';   // Add at end
+count($medicines);            // Get array size
+
+// Check if element exists
+if (isset($medicines[0])) {
+    echo "First medicine exists";
+}
+
+// Check if empty
+if (empty($medicines)) {
+    echo "No medicines yet";
+}
+
+KEY CONCEPTS:
+- Arrays store multiple values
+- Index 0 is first element
+- Associative arrays use string keys
+- [] is short syntax for array()
+
+═════════════════════════════════════════════════════════════════════════
+15. ERROR HANDLING
+──────────────────
+
+// Try-catch block
+try {
+    // Code that might cause error
+    $conn = mysqli_connect('wrong_host', 'root', '', 'db');
+} catch (Exception $e) {
+    echo "Error: " . $e->getMessage();
+}
+
+// Check if query succeeded
+if (mysqli_query($conn, $sql)) {
+    echo "Query successful";
+} else {
+    echo "Error: " . mysqli_error($conn);
+}
+
+// Display error to user (don't show database details in production)
+if (!$result) {
+    $error = "Something went wrong. Please try again.";
+    echo htmlspecialchars($error);
+}
+
+KEY CONCEPTS:
+- Try-catch handles exceptions gracefully
+- mysqli_error() shows specific error
+- Always check if queries succeeded
+- Show user-friendly messages, not database errors
+
+═════════════════════════════════════════════════════════════════════════
+16. COMMON FUNCTIONS USED
+──────────────────────────
+
+// String functions
+strlen($str);              // String length
+trim($str);                // Remove spaces
+str_replace('a', 'b', $x); // Replace text
+substr($str, 0, 5);        // Extract substring
+strtoupper($str);          // To uppercase
+strtolower($str);          // To lowercase
+
+// Array functions
+count($array);             // Array size
+in_array('val', $array);   // Check if element exists
+array_key_exists('key', $array);  // Check if key exists
+array_values($array);      // Get all values
+array_keys($array);        // Get all keys
+
+// Type checking
+isset($var);               // Variable exists?
+empty($var);               // Variable empty?
+is_array($var);            // Is array?
+is_string($var);           // Is string?
+is_numeric($var);          // Is number?
+
+// Date/Time
+date('Y-m-d');             // Current date
+date('H:i:s');             // Current time
+time();                    // Unix timestamp
+
+// Security
+htmlspecialchars($str);    // Prevent XSS
+password_hash($pass);      // Hash password
+password_verify($pass, $hash);  // Verify password
+
+═════════════════════════════════════════════════════════════════════════
+17. DATABASE TIME FORMAT
+─────────────────────────
+
+// MySQL TIME field format: HH:MM:SS or HH:MM
+
+// User enters in UI: "08:00"
+// Stored in database: "08:00:00" (MySQL adds seconds)
+// Retrieved from database: "08:00:00"
+
+// For comparison in JS, use only HH:MM:
+function formatTimeForComparison(mysqlTime) {
+    return mysqlTime.substring(0, 5);  // Get first 5 chars: "HH:MM"
+}
+
+KEY CONCEPTS:
+- TIME field always includes seconds
+- UI shows HH:MM (2 hours, 2 minutes)
+- Database stores HH:MM:SS
+- For comparison, extract only HH:MM
+
+═════════════════════════════════════════════════════════════════════════
+18. CSS SELECTORS USED
+──────────────────────
+
+/* Class selector */
+.btn { }
+.error { }
+.dashboard { }
+
+/* ID selector */
+#enable-notifications-btn { }
+
+/* Element selector */
+button { }
+input { }
+table { }
+
+/* Attribute selector */
+input[type="email"] { }
+button[type="submit"] { }
+
+/* Pseudo-classes */
+a:hover { }           /* When mouse over */
+button:active { }     /* When clicking */
+input:focus { }       /* When focused */
+
+/* Child selector */
+.form-group label { }
+.header-actions button { }
+
+/* Responsive media queries */
+@media (max-width: 768px) { }  /* Mobile screens */
+@media (min-width: 768px) { }  /* Larger screens */
+
+═════════════════════════════════════════════════════════════════════════
+
+These code examples cover the key concepts used in the application.
+Refer to actual files for complete, working implementations with all comments.
+
+═════════════════════════════════════════════════════════════════════════
