@@ -1,5 +1,4 @@
 <?php
-// Dashboard - Main User Page (After Login)
 
 session_start();
 

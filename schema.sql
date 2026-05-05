@@ -1,8 +1,3 @@
--- ==========================================
--- MEDICINE REMINDER - DATABASE SCHEMA
--- ==========================================
--- This file contains SQL queries to set up
--- the database and tables for the application
 
 -- 1. CREATE DATABASE
 CREATE DATABASE IF NOT EXISTS medicine_tracker;
@@ -19,7 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 -- 3. CREATE MEDICINES TABLE
--- Stores medicine schedules for each user
+
 CREATE TABLE IF NOT EXISTS medicines (
     id INT PRIMARY KEY AUTO_INCREMENT,
     user_id INT NOT NULL,
@@ -30,14 +25,11 @@ CREATE TABLE IF NOT EXISTS medicines (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- Optional: Create an INDEX for better query performance
-CREATE INDEX idx_user_medicines ON medicines(user_id);
-CREATE INDEX idx_medicine_time ON medicines(time);
+-- -- Optional: Create an INDEX for better query performance
+-- CREATE INDEX idx_user_medicines ON medicines(user_id);
+-- CREATE INDEX idx_medicine_time ON medicines(time);
 
--- ==========================================
--- SAMPLE DATA (Optional - for testing)
--- Uncomment to insert test data after tables are created
--- ==========================================
+
 
 -- INSERT INTO users (name, email, password) 
 -- VALUES (
@@ -54,10 +46,4 @@ CREATE INDEX idx_medicine_time ON medicines(time);
 --     'Take with water'
 -- );
 
--- ==========================================
--- NOTES:
--- ==========================================
--- 1. Password is stored using PHP password_hash()
--- 2. ON DELETE CASCADE means medicines are deleted when user is deleted
--- 3. Timestamps are automatically set to current time
--- 4. Time format is HH:MM (24-hour format)
+

@@ -1,5 +1,5 @@
 <?php
-// Home Page - Modern Landing Page
+
 
 session_start();
 

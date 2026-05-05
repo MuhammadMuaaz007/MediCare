@@ -1,12 +1,11 @@
 <?php
-// Database Configuration File
-// This file connects to MySQL using mysqli
+
 
 // Database credentials
-$db_host = 'localhost';      // XAMPP default host
-$db_user = 'root';           // XAMPP default user
-$db_pass = '';               // XAMPP default password (empty)
-$db_name = 'medicine_tracker'; // Database name
+$db_host = 'localhost';      
+$db_user = 'root';           
+$db_pass = '';               
+$db_name = 'medicine_tracker'; 
 
 // Create connection using mysqli
 $conn = mysqli_connect($db_host, $db_user, $db_pass, $db_name);
@@ -16,8 +15,6 @@ if (!$conn) {
     die("Connection failed: " . mysqli_connect_error());
 }
 
-// Set character set to UTF-8
 mysqli_set_charset($conn, "utf8");
 
-// Return connection object for use in other files
 ?>

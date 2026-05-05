@@ -1,7 +1,5 @@
 <?php
-// Admin Panel - View all users and medicines
 
-// Admin password (hardcoded for simplicity)
 $admin_password = 'admin123';
 $is_admin = false;
 
