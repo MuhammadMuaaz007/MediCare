@@ -1,5 +1,4 @@
 <?php
-// Admin Login - Modern Design
 
 session_start();
 
@@ -17,30 +16,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $error = "Invalid admin password!";
     }
 }
+
+$page_title = 'Admin Login - MediCare';
+$css_path = '../assets/style.css';
+$brand_text = 'MediCare';
+$navbar_buttons = [
+    ['href' => '../index.php', 'class' => 'btn btn-outline', 'label' => 'Back Home'],
+];
+
+require_once('../includes/header.php');
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login - MediCare</title>
-    <link rel="stylesheet" href="../assets/style.css">
-</head>
-<body>
-    <!-- NAVBAR -->
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1 class="logo">💊 MediCare</h1>
-            </div>
-            <div class="nav-buttons">
-                <a href="../index.php" class="btn btn-outline">Back Home</a>
-            </div>
-        </div>
-    </nav>
-
-    <!-- ADMIN LOGIN FORM -->
+    
     <div class="form-container">
         <h1>🔐 Admin Login</h1>
         <p class="form-subtitle">Admin panel access. Enter the admin password.</p>
@@ -65,5 +52,4 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--gray-200); text-align: center; color: var(--gray-600); font-size: 0.85rem;">
         </div>
     </div>
-</body>
-</html>
+<?php require_once('../includes/footer.php'); ?>

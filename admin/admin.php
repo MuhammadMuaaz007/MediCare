@@ -2,11 +2,7 @@
 
 $admin_password = 'admin123';
 $is_admin = false;
-
-// Start session
 session_start();
-
-// Handle admin login
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $entered_password = $_POST['admin_password'];
     
@@ -17,24 +13,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $error = "Invalid admin password!";
     }
 }
-
-// Check if user is logged in as admin
 if (isset($_SESSION['admin']) && $_SESSION['admin'] === true) {
     $is_admin = true;
 }
-
-// If not admin, show login form
 if (!$is_admin) {
+    $page_title = 'Admin Panel - Medicine Reminder';
+    $css_path = '../assets/style.css';
+    $brand_text = 'MediCare';
+    $navbar_buttons = [];
+
+    require_once('../includes/header.php');
     ?>
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Admin Panel - Medicine Reminder</title>
-        <link rel="stylesheet" href="../assets/style.css">
-    </head>
-    <body>
         <div class="container">
             <div class="auth-box">
                 <h1>Admin Login</h1>
@@ -54,28 +43,18 @@ if (!$is_admin) {
                 </form>
             </div>
         </div>
-    </body>
-    </html>
+    <?php require_once('../includes/footer.php'); ?>
     <?php
 } else {
-    // Admin is logged in - show admin panel
     require_once('../config/db.php');
-    
-    // Handle delete user
     if (isset($_GET['delete_user'])) {
         $user_id = $_GET['delete_user'];
-        
-        // Delete user's medicines first
         mysqli_query($conn, "DELETE FROM medicines WHERE user_id = $user_id");
-        
-        // Delete user
         mysqli_query($conn, "DELETE FROM users WHERE id = $user_id");
         
         header("Location: admin.php");
         exit();
     }
-    
-    // Handle delete medicine
     if (isset($_GET['delete_medicine'])) {
         $medicine_id = $_GET['delete_medicine'];
         mysqli_query($conn, "DELETE FROM medicines WHERE id = $medicine_id");
@@ -83,43 +62,27 @@ if (!$is_admin) {
         header("Location: admin.php");
         exit();
     }
-    
-    // Fetch all users
     $users_sql = "SELECT id, name, email FROM users ORDER BY id DESC";
     $users_result = mysqli_query($conn, $users_sql);
     $users = mysqli_fetch_all($users_result, MYSQLI_ASSOC);
-    
-    // Fetch all medicines with user info
     $medicines_sql = "SELECT m.id, m.medicine_name, m.time, m.notes, u.name, u.email 
                       FROM medicines m 
                       JOIN users u ON m.user_id = u.id 
                       ORDER BY m.id DESC";
     $medicines_result = mysqli_query($conn, $medicines_sql);
     $medicines = mysqli_fetch_all($medicines_result, MYSQLI_ASSOC);
+
+    $page_title = 'Admin Panel - MediCare';
+    $css_path = '../assets/style.css';
+    $brand_text = 'MediCare';
+    $navbar_buttons = [
+        ['href' => '../auth/logout.php', 'class' => 'btn btn-danger', 'label' => 'Logout'],
+    ];
+
+    require_once('../includes/header.php');
     
     ?>
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Admin Panel - MediCare</title>
-        <link rel="stylesheet" href="../assets/style.css">
-    </head>
-    <body>
-        <!-- NAVBAR -->
-        <nav class="navbar">
-            <div class="container">
-                <div class="nav-brand">
-                    <h1 class="logo">💊 MediCare</h1>
-                </div>
-                <div class="nav-buttons">
-                    <a href="../auth/logout.php" class="btn btn-danger">Logout</a>
-                </div>
-            </div>
-        </nav>
-
-        <!-- ADMIN HEADER -->
+        
         <div class="dashboard-header">
             <div class="container">
                 <h1>👨‍💼 Admin Control Panel</h1>
@@ -127,9 +90,9 @@ if (!$is_admin) {
             </div>
         </div>
 
-        <!-- MAIN CONTENT -->
+        
         <div class="container" style="padding: 2rem 1rem;">
-            <!-- Users Section -->
+            
             <div style="margin-bottom: 3rem;">
                 <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
                     <h2 style="margin: 0; color: var(--gray-900);">👥 All Users</h2>
@@ -172,7 +135,7 @@ if (!$is_admin) {
                 <?php endif; ?>
             </div>
             
-            <!-- Medicines Section -->
+            
             <div>
                 <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
                     <h2 style="margin: 0; color: var(--gray-900);">💊 All Medicines</h2>
@@ -293,8 +256,7 @@ if (!$is_admin) {
                 }
             }
         </style>
-    </body>
-    </html>
+    <?php require_once('../includes/footer.php'); ?>
     <?php
 }
 ?>

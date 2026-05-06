@@ -2,38 +2,27 @@
 
 
 session_start();
-
-// Check if user is already logged in
 if (isset($_SESSION['user_id'])) {
     header("Location: dashboard/index.php");
     exit();
 }
+
+$page_title = 'MediCare Reminder - Smart Health-Tech';
+$css_path = 'assets/style.css';
+$brand_text = 'MediCare';
+$navbar_buttons = [
+    ['href' => 'auth/user-login.php', 'class' => 'btn btn-outline', 'label' => 'User Login'],
+    ['href' => 'auth/admin-login.php', 'class' => 'btn btn-outline', 'label' => 'Admin'],
+    ['href' => 'auth/register.php', 'class' => 'btn btn-primary', 'label' => 'Sign Up'],
+];
+
+$show_footer = true;
+$footer_text = '&copy; 2026 MediCare Reminder. All rights reserved. | Smart Health-Tech Solution';
+
+require_once('includes/header.php');
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MediCare Reminder - Smart Health-Tech</title>
-    <link rel="stylesheet" href="assets/style.css">
-</head>
-<body>
-    <!-- NAVBAR -->
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1 class="logo"> MediCare</h1>
-            </div>
-            <div class="nav-buttons">
-                <a href="auth/user-login.php" class="btn btn-outline">User Login</a>
-                <a href="auth/admin-login.php" class="btn btn-outline">Admin</a>
-                <a href="auth/register.php" class="btn btn-primary">Sign Up</a>
-            </div>
-        </div>
-    </nav>
-
-    <!-- HERO SECTION -->
+    
     <section class="hero">
         <div class="container hero-content">
             <div class="hero-text">
@@ -47,26 +36,26 @@ if (isset($_SESSION['user_id'])) {
         </div>
     </section>
 
-    <!-- FEATURES SECTION -->
+    
     <section class="features-section">
         <div class="container">
             <h2 class="section-title">Why Choose MediCare?</h2>
             <div class="features-grid">
-                <!-- Feature 1 -->
+                
                 <div class="feature-card">
                     <div class="feature-icon">🔔</div>
                     <h3>Timely Notifications</h3>
                     <p>Get instant browser and sound alerts at the exact time you need to take your medicine. Never forget again!</p>
                 </div>
 
-                <!-- Feature 2 -->
+                
                 <div class="feature-card">
                     <div class="feature-icon">⏰</div>
                     <h3>Easy Scheduling</h3>
                     <p>Add your medicines in seconds. Set custom times and add personal notes for each medication.</p>
                 </div>
 
-                <!-- Feature 3 -->
+                
                 <div class="feature-card">
                     <div class="feature-icon">🔒</div>
                     <h3>Secure & Private</h3>
@@ -76,7 +65,7 @@ if (isset($_SESSION['user_id'])) {
         </div>
     </section>
 
-    <!-- HOW IT WORKS -->
+    
     <section class="how-it-works">
         <div class="container">
             <h2 class="section-title">How It Works</h2>
@@ -105,7 +94,7 @@ if (isset($_SESSION['user_id'])) {
         </div>
     </section>
 
-    <!-- CTA SECTION -->
+    
     <section class="cta-section">
         <div class="container">
             <h2>Ready to Take Control of Your Health?</h2>
@@ -114,11 +103,4 @@ if (isset($_SESSION['user_id'])) {
         </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2026 MediCare Reminder. All rights reserved. | Smart Health-Tech Solution</p>
-        </div>
-    </footer>
-</body>
-</html>
+<?php require_once('includes/footer.php'); ?>
