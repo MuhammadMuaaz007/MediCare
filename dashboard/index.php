@@ -17,31 +17,19 @@ $result = mysqli_query($conn, $sql);
 $medicines = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
 $medicines_json = json_encode($medicines);
+
+$page_title = 'Dashboard - MediCare';
+$css_path = '../assets/style.css';
+$brand_text = 'MediCare';
+$navbar_buttons = [
+    ['href' => '../admin/admin.php', 'class' => 'btn btn-outline', 'label' => 'Admin'],
+    ['href' => '../auth/logout.php', 'class' => 'btn btn-primary', 'label' => 'Logout'],
+];
+
+require_once('../includes/header.php');
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - MediCare</title>
-    <link rel="stylesheet" href="../assets/style.css">
-</head>
-<body>
-    <!-- NAVBAR -->
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1 class="logo">💊 MediCare</h1>
-            </div>
-            <div class="nav-buttons">
-                <a href="../admin/admin.php" class="btn btn-outline">Admin</a>
-                <a href="../auth/logout.php" class="btn btn-primary">Logout</a>
-            </div>
-        </div>
-    </nav>
-
-    <!-- DASHBOARD HEADER -->
+    
     <div class="dashboard-header">
         <div class="container">
             <div class="welcome-text">
@@ -54,9 +42,9 @@ $medicines_json = json_encode($medicines);
         </div>
     </div>
 
-    <!-- MAIN CONTENT -->
+    
     <div class="dashboard-container">
-        <!-- MEDICINES SECTION -->
+        
         <div>
             <div class="section-header">
                 <h2>📋 Your Medicines</h2>
@@ -96,7 +84,7 @@ $medicines_json = json_encode($medicines);
             <?php endif; ?>
         </div>
 
-        <!-- NOTIFICATION SYSTEM -->
+        
         <div class="notification-zone">
             <h3>🔔 Notification System</h3>
             <p style="color: var(--gray-600); margin-bottom: 1rem;">Get instant alerts when it's time to take your medicine. Click below to enable notifications.</p>
@@ -114,7 +102,8 @@ $medicines_json = json_encode($medicines);
         console.log("Medicines data loaded:", medicinesData);
         console.log("Number of medicines:", medicinesData ? medicinesData.length : 0);
     </script>
-    
-    <script src="../assets/notifications.js"></script>
-</body>
-</html>
+
+<?php
+$extra_scripts = ['../assets/notifications.js'];
+require_once('../includes/footer.php');
+?>
